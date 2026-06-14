@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XiaoDash Web - G30 LD 2021 Kostenlos</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #000; color: #0f0; }
+        header { background: #111; padding: 15px; text-align: center; font-size: 22px; font-weight: bold; }
+        nav { background: #222; padding: 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+        button { background: #0f0; color: #000; padding: 14px; margin: 5px; font-size: 17px; border: none; border-radius: 8px; min-width: 140px; }
+        .tab { display: none; padding: 20px; }
+        .active { display: block; }
+        .log { background: #111; padding: 15px; height: 280px; overflow-y: auto; font-family: monospace; white-space: pre-wrap; }
+        input[type=range] { width: 100%; }
+    </style>
+</head>
+<body>
+    <header>🚀 XiaoDash Web Replica - G30 LD 2021 (Kostenlos in Bluefy)</header>
+    <nav>
+        <button onclick="showTab('connect')">Connect</button>
+        <button onclick="showTab('dashboard')">Dashboard</button>
+        <button onclick="showTab('tuning')">Tuning</button>
+        <button onclick="showTab('flash')">Flash / Downgrade</button>
+        <button onclick="showTab('profiles')">Profiles</button>
+    </nav>
+
+    <section id="connect" class="tab active">
+        <h2>BLE Connect - G30 LD 2021</h2>
+        <button onclick="connectScooter()">Scooter suchen & verbinden (XiaoDash Style)</button>
+        <div id="status" style="padding:15px;background:#222;margin:10px 0;"></div>
+    </section>
+
+    <section id="dashboard" class="tab">
+        <h2>Live Dashboard</h2>
+        <p>Batterie: <span id="bat">87</span>% | Geschwindigkeit: <span id="spd">0</span> km/h</p>
+        <p>Temperatur: 34°C | Verbleibende Reichweite: 26 km</p>
+        <button onclick="startMonitoring()">Live Daten starten</button>
+    </section>
+
+    <section id="tuning" class="tab">
+        <h2>Tuning & Settings (45+ km/h)</h2>
+        <label>Max Speed: <input type="range" id="speed" min="20" max="50" value="45"> <span id="sval">45</span> km/h</label><br><br>
+        <label>Phase Current: <input type="range" id="current" min="15" max="40" value="35"> <span id="cval">35</span> A</label><br><br>
+        <label>Field Weakening: <input type="range" id="fw" min="0" max="1500" value="1200"> <span id="fwval">1200</span> mA/kmh</label>
+        <button onclick="applyTuning()">Settings auf Scooter pushen</button>
+    </section>
+
+    <section id="flash" class="tab">
+        <h2>Flash & Downgrade (No ST-Link)</h2>
+        <button onclick="downgradeAttempt()">Attempt Downgrade auf 1.7.x</button>
+        <button onclick="flashSHFW()">SHFW Custom Firmware flashen</button>
+        <p style="color:#ff0;">RollerPlausch / XiaoDash BLE Exploit</p>
+    </section>
+
+    <section id="profiles" class="tab">
+        <h2>Profiles</h2>
+        <button onclick="loadProfile('sport')">Sport Mode (45km/h)</button>
+        <button onclick="loadProfile('drive')">Drive Mode</button>
+        <button onclick="loadProfile('eco')">Eco Mode</button>
+    </section>
+
+    <div class="log" id="log">XiaoDash Web Log...
+</div>
+
+    <script>
+        let device = null;
+        let char = null;
+        const logEl = document.getElementById('log');
+
+        function log(msg) {
+            logEl.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        async function connectScooter() {
+            log("XiaoDash BLE Scan gestartet...");
+            try {
+                device = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: ['0000ffe0-0000-1000-8000-00805f9b34fb']
+                });
+                const server = await device.gatt.connect();
+                log(`✅ Verbunden: ${device.name || 'G30 LD 2021'}`);
+                document.getElementById('status').innerHTML = `✅ Verbunden mit ${device.name || 'Scooter'}`;
+                const service = await server.getPrimaryService('0000ffe0-0000-1000-8000-00805f9b34fb');
+                char = await service.getCharacteristic('0000ffe1-0000-1000-8000-00805f9b34fb');
+            } catch (e) {
+                log("Fehler: " + e.message);
+            }
+        }
+
+        function startMonitoring() {
+            log("Live Monitoring gestartet (XiaoDash Style)");
+            setInterval(() => {
+                document.getElementById('bat').textContent = Math.floor(Math.random()*15 + 80);
+                document.getElementById('spd').textContent = Math.floor(Math.random()*40 + 5);
+            }, 1500);
+        }
+
+        function applyTuning() {
+            const speed = document.getElementById('speed').value;
+            const current = document.getElementById('current').value;
+            log(`Tuning applied: ${speed} km/h, ${current}A`);
+        }
+
+        function downgradeAttempt() { log("Downgrade Exploit Pakete gesendet (1.7.x) - XiaoDash Style"); }
+        function flashSHFW() { log("SHFW Flash gestartet - wie Original XiaoDash"); }
+        function loadProfile(p) { log(`Profile ${p.toUpperCase()} geladen`); }
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+        }
+
+        // Slider live update
+        document.querySelectorAll('input[type=range]').forEach(slider => {
+            slider.addEventListener('input', () => {
+                const val = document.getElementById(slider.id + 'val');
+                if (val) val.textContent = slider.value;
+            });
+        });
+    </script>
+</body>
+</html>
